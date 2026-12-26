@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Sandbox Hub</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-sidebar: #1e293b;
+      --bg-card: #334155;
+      --accent-gh: #6366f1;
+      --accent-canva: #06b6d4;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    aside {
+      width: 270px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand span {
+      background: linear-gradient(90deg, var(--accent-gh), var(--accent-canva));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .section-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 1rem 0 0.5rem;
+      font-weight: 700;
+    }
+
+    .nav-list {
+      list-style: none;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.7rem 0.85rem;
+      margin-bottom: 0.45rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-size: 0.9rem;
+    }
+
+    .nav-item:hover {
+      background-color: var(--bg-card);
+    }
+
+    .nav-item.active {
+      background-color: var(--bg-card);
+      border-left: 4px solid var(--accent-gh);
+      font-weight: 600;
+    }
+
+    .nav-item.canva.active {
+      border-left-color: var(--accent-canva);
+    }
+
+    .badge {
+      font-size: 0.65rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .badge-gh { background: rgba(99, 102, 241, 0.2); color: #818cf8; }
+    .badge-canva { background: rgba(6, 182, 212, 0.2); color: #22d3ee; }
+
+    /* Main Workspace */
+    main {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #0b1120;
+    }
+
+    header {
+      height: 54px;
+      background-color: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.25rem;
+    }
+
+    .url-display {
+      background-color: var(--bg-dark);
+      padding: 0.4rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      width: 60%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border: 1px solid var(--border);
+      user-select: all;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .ctrl-btn {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .ctrl-btn:hover { background-color: #475569; }
+
+    /* Sandbox Frame */
+    .frame-container {
+      flex-grow: 1;
+      background: #ffffff;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <aside>
+    <div class="brand">🎓 <span>Teacher Hub</span></div>
+    <div class="subtitle">Pre-Approved Sandbox Portals</div>
+
+    <div class="section-title">GitHub EDU Pages</div>
+    <ul class="nav-list" id="gh-list"></ul>
+
+    <div class="section-title">Canva Product Sites</div>
+    <ul class="nav-list" id="canva-list"></ul>
+  </aside>
+
+  <main>
+    <header>
+      <div class="url-display" id="current-url">Loading...</div>
+      <div class="controls">
+        <button class="ctrl-btn" onclick="reloadFrame()">↻ Reload</button>
+        <a class="ctrl-btn" id="external-link" href="#" target="_blank" rel="noopener">↗ Open in Tab</a>
+      </div>
+    </header>
+
+    <div class="frame-container">
+      <iframe
+        id="sandbox-frame"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+        title="Teacher Sandbox Viewport">
+      </iframe>
+    </div>
+  </main>
+
+  <script>
+    // Locked list of websites for teachers
+    const sites = [
+      {
+        id: 1,
+        name: "StudyWall Learning (5.6)",
+        type: "gh",
+        url: "https://github.io"
+      },
+      {
+        id: 2,
+        name: "PortalDB8 (17.8)",
+        type: "gh",
+        url: "https://github.io"
+      },
+      {
+        id: 3,
+        name: "Main DB8 Website",
+        type: "canva",
+        url: "https://db8-c-84-edu.my.canva.site/db8-c-84-edu-main-page"
+      }
+    ];
+
+    let activeId = null;
+
+    function renderLists() {
+      const ghList = document.getElementById("gh-list");
+      const canvaList = document.getElementById("canva-list");
+      ghList.innerHTML = "";
+      canvaList.innerHTML = "";
+
+      sites.forEach(site => {
+        const li = document.createElement("li");
+        li.className = `nav-item ${site.type} ${site.id === activeId ? "active" : ""}`;
+        li.onclick = () => loadSite(site.id);
+        li.innerHTML = `
+          <span>${site.name}</span>
+          <span class="badge ${site.type === 'gh' ? 'badge-gh' : 'badge-canva'}">
+            ${site.type === 'gh' ? 'EDU' : 'CANVA'}
+          </span>
+        `;
+
+        if (site.type === "gh") {
+          ghList.appendChild(li);
+        } else {
+          canvaList.appendChild(li);
+        }
+      });
+    }
+
+    function loadSite(id) {
+      const site = sites.find(s => s.id === id);
+      if (!site) return;
+
+      activeId = id;
+      document.getElementById("sandbox-frame").src = site.url;
+      document.getElementById("current-url").textContent = site.url;
+      document.getElementById("external-link").href = site.url;
+      renderLists();
+    }
+
+    function reloadFrame() {
+      const frame = document.getElementById("sandbox-frame");
+      if (frame.src) frame.src = frame.src;
+    }
+
+    // Automatically open the first site on load
+    if (sites.length > 0) {
+      loadSite(sites[0].id);
+    }
+  </script>
+</body>
+</html>
